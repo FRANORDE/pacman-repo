@@ -15,7 +15,7 @@ always contains the latest release only; older versions remain available as
 Add the repository to `/etc/pacman.conf`:
 
 ```ini
-[wave-r]
+[waver]
 Server = https://franorde.github.io/pacman-repo/x86_64
 SigLevel = Optional TrustAll
 ```
@@ -23,16 +23,21 @@ SigLevel = Optional TrustAll
 Then install the package:
 
 ```bash
-sudo pacman -Syu wave-r
+sudo pacman -Syu waver
 ```
 
 Runtime dependencies (`alsa-lib`, `gtk3`) are installed automatically, and new
 releases are picked up by a regular `pacman -Syu`.
 
+> **Upgrading from 2.2.0 or earlier:** the package was called `wave-r` and the
+> repository section `[wave-r]`. Remove the old package once
+> (`sudo pacman -R wave-r`) and replace the old section with `[waver]` above;
+> after that, updates are automatic again.
+
 ## Uninstall
 
 ```bash
-sudo pacman -R wave-r
+sudo pacman -R waver
 ```
 
 ## Why `SigLevel = Optional TrustAll`?
@@ -49,7 +54,7 @@ repository.
   `archlinux:base-devel` container.
 - It downloads the `WaveR_<version>_x86_64.tar.gz` payload from the
   [WaveR releases](https://github.com/FRANORDE/WaveR/releases), wraps it into
-  a proper Arch package (`wave-r`) with `makepkg`, indexes it with `repo-add`
+  a proper Arch package (`waver`) with `makepkg`, indexes it with `repo-add`
   and pushes the result to `gh-pages`.
 - It is triggered **automatically every 6 hours**: a cheap check job compares
   the latest *published* WaveR release with the `latest` marker on `gh-pages`

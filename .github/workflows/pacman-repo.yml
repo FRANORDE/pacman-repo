@@ -14,9 +14,9 @@
 #   gh workflow run pacman-repo.yml -f version=2.0.0
 #
 # What lands on gh-pages (Pages URL = https://franorde.github.io/pacman-repo/):
-#   x86_64/wave-r.db                               database (pacman fetches <repo>.db)
-#   x86_64/wave-r.db.tar.gz                        same database, name kept by repo-add
-#   x86_64/wave-r-<ver>-<rel>-x86_64.pkg.tar.zst   the package
+#   x86_64/waver.db                               database (pacman fetches <repo>.db)
+#   x86_64/waver.db.tar.gz                        same database, name kept by repo-add
+#   x86_64/waver-<ver>-<rel>-x86_64.pkg.tar.zst   the package
 #   latest                                         published version marker (for the check)
 #   index.html                                     tiny landing page (root would 404)
 #
@@ -130,7 +130,7 @@ jobs:
           # expand while writing the file. makepkg runtime variables are
           # escaped (\$) or bash would expand them (to empty) right here!
           cat > "$RUNNER_TEMP/build/PKGBUILD" <<EOF
-          pkgname=wave-r
+          pkgname=waver
           pkgver=${VERSION}
           pkgrel=1
           pkgdesc="A simple, cozy local music player"
@@ -150,18 +150,18 @@ jobs:
           EOF
           chown -R builder:builder "$RUNNER_TEMP/build"
           (cd "$RUNNER_TEMP/build" && sudo -H -u builder makepkg -f)
-          mv "$RUNNER_TEMP/build"/wave-r-*.pkg.tar.zst "$RUNNER_TEMP/stage/x86_64/"
+          mv "$RUNNER_TEMP/build"/waver-*.pkg.tar.zst "$RUNNER_TEMP/stage/x86_64/"
 
       - name: Build the repository database
         run: |
           set -euxo pipefail
           cd "$RUNNER_TEMP/stage/x86_64"
-          repo-add wave-r.db.tar.gz wave-r-*.pkg.tar.zst
-          # repo-add leaves wave-r.db as a SYMLINK, but GitHub Pages does
+          repo-add waver.db.tar.gz waver-*.pkg.tar.zst
+          # repo-add leaves waver.db as a SYMLINK, but GitHub Pages does
           # not serve symlinks: replace it with a real copy (pacman fetches
           # <repo>.db, not <repo>.db.tar.gz).
-          rm -f wave-r.db
-          cp wave-r.db.tar.gz wave-r.db
+          rm -f waver.db
+          cp waver.db.tar.gz waver.db
 
       - name: Write the landing page and version marker
         run: |
@@ -203,5 +203,5 @@ jobs:
           # explicit paths (never git add -A: the workspace may hold
           # leftover build files that must not reach the repository)
           git add index.html latest x86_64
-          git commit -m "Publish wave-r ${VERSION} to the pacman repository"
+          git commit -m "Publish waver ${VERSION} to the pacman repository"
           git push --force origin gh-pages
